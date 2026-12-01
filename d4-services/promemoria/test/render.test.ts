@@ -69,3 +69,16 @@ test("HTML col brand D4 e link cliccabili", () => {
   for (const s of ["#05070A", "https://cal.dimensione4.it/emails/logo.png", "#25E4E4", '<a href="https://cal.dimensione4.it/booking/abc"']) assert.ok(m.html.includes(s), s);
   assert.ok(m.html.includes("Ciao Luca<br>"));
 });
+
+test("data e ora in grassetto, link come pulsanti, firma e simbolo", () => {
+  const r = { ...rule, body: "Il {data} alle {ora}\nEntra: {link_call}\nGestisci: {link_gestisci}" };
+  const m = renderEmail(r, b({ metadata: { videoCallUrl: "https://meet.google.com/x?a=1&b=2" } }), W, "Europe/Rome");
+  assert.ok(m.html.includes("<strong>venerdì 27 novembre 2026</strong>"));
+  assert.ok(m.html.includes("<strong>11:00</strong>"));
+  assert.ok(m.html.includes('href="https://meet.google.com/x?a=1&amp;b=2"') && m.html.includes("Entra nella call"));
+  assert.ok(m.html.includes(">Sposta o annulla</a>"));
+  for (const s of ["/img/dario.png", "/img/simbolo.png", "Dimensione 4 di Dario Marco Bellini"]) assert.ok(m.html.includes(s), s);
+  assert.ok(m.text.includes("https://meet.google.com/x?a=1&b=2"));
+  const n = renderEmail(r, b(), W, "Europe/Rome");
+  assert.ok(!n.html.includes("Entra nella call"));
+});

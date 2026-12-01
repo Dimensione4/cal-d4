@@ -97,3 +97,11 @@ test("storico filtrato per prenotazione", async () => {
   const html = await (await fetch(`${base}/storico?uid=zz9`, authed())).text();
   assert.ok(html.includes("z@b.it"));
 });
+
+test("immagini delle email pubbliche, altri file no", async () => {
+  const r = await fetch(`${base}/img/simbolo.png`);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("content-type"), "image/png");
+  assert.ok((await r.arrayBuffer()).byteLength > 1000);
+  assert.notEqual((await fetch(`${base}/img/../src/config.ts`, { redirect: "manual" })).status, 200);
+});

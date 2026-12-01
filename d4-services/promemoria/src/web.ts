@@ -1,4 +1,5 @@
 import http from "node:http";
+import { readFileSync } from "node:fs";
 import { createHmac, createHash, timingSafeEqual } from "node:crypto";
 import type { Config } from "./config.ts";
 import type { Rule, RuleInput, Send, Store } from "./store.ts";
@@ -118,6 +119,11 @@ export function createServer({ store, cfg, mailer, now }: WebDeps): http.Server 
         const ok = !!last && now().getTime() - new Date(last).getTime() < 180_000;
         res.writeHead(ok ? 200 : 503, { "content-type": "text/plain" });
         return res.end(ok ? "ok" : "fermo");
+      }
+      // immagini pubbliche delle email: solo nomi fissi, niente percorsi dall'esterno
+      if (p === "/img/simbolo.png" || p === "/img/dario.png") {
+        res.writeHead(200, { "content-type": "image/png", "cache-control": "public, max-age=86400" });
+        return res.end(readFileSync(new URL(`../public/${p.slice(5)}`, import.meta.url)));
       }
       if (p === "/login") {
         const formHtml = (err = "") => page("Accesso", `<h1>D4 Avvisi</h1>${err ? `<div class="card err">${err}</div>` : ""}
